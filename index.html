@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lakeside Medical Clinic | JLT, Dubai</title>
+  <meta
+    name="description"
+    content="Lakeside Medical Clinic in JLT, Dubai — Expert care, close to home. General Physician, ENT, Dentist, and Cardiologist services open Mon–Sat, 9am–9pm."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=9" />
+</head>
+<body>
+  <!-- Skip Link for Accessibility -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Header & Sticky Navbar -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" aria-label="Lakeside Medical Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="8" fill="currentColor" />
+            <path
+              d="M14 7.5V20.5M7.5 14H20.5"
+              stroke="#FFFFFF"
+              stroke-width="2.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-name">Lakeside Medical</span>
+      </a>
+
+      <nav class="site-nav" id="primary-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link is-active">Home</a></li>
+          <li><a href="#specialties" class="nav-link">Specialties</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#contact" class="nav-link">Contact</a></li>
+          <li><a href="login.html" class="nav-link" id="nav-auth-link">Patient Login</a></li>
+        </ul>
+        <button type="button" class="btn btn-primary btn-sm nav-cta" data-open-booking>
+          Book an appointment
+        </button>
+      </nav>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section class="hero" id="home" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>JLT, Dubai &middot; Mon&ndash;Sat, 9am&ndash;9pm</span>
+          </div>
+
+          <h1 id="hero-heading" class="hero-title">Lakeside Medical Clinic</h1>
+          <p class="hero-tagline">Expert care, close to home</p>
+          <p class="hero-description">
+            Compassionate, evidence-based healthcare in the heart of Jumeirah Lakes Towers.
+            Same-day appointments with trusted specialists across primary care, ENT, dentistry,
+            and cardiology.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg hero-book-btn" data-open-booking>
+              Book an appointment
+              <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path
+                  d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+            <a href="tel:+97145550198" class="btn btn-secondary btn-lg">
+              <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path
+                  d="M3.8 4.6C3.8 3.9 4.4 3.3 5.1 3.3H7.1C7.7 3.3 8.2 3.7 8.3 4.3L8.9 6.8C9 7.3 8.8 7.9 8.3 8.2L7.1 9C8 10.9 9.5 12.4 11.4 13.3L12.2 12.1C12.5 11.6 13.1 11.4 13.6 11.5L16.1 12.1C16.7 12.2 17.1 12.7 17.1 13.3V15.3C17.1 16 16.5 16.6 15.8 16.6H14.5C8.6 16.6 3.8 11.8 3.8 5.9V4.6Z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              +971 4 555 0198
+            </a>
+          </div>
+
+          <dl class="hero-highlights" aria-label="Clinic highlights">
+            <div class="highlight-item">
+              <dt>Location</dt>
+              <dd>Cluster X, JLT</dd>
+            </div>
+            <div class="highlight-item">
+              <dt>Specialties</dt>
+              <dd>4 Core Departments</dd>
+            </div>
+            <div class="highlight-item">
+              <dt>Appointments</dt>
+              <dd>Same-Day Available</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-media">
+          <div class="hero-image-frame">
+            <img
+              src="assets/hero-clinic.jpg"
+              alt="Doctor speaking warmly with a patient inside the sunlit consultation room at Lakeside Medical Clinic in JLT, Dubai"
+              width="800"
+              height="600"
+              loading="eager"
+            />
+          </div>
+          <div class="floating-badge" aria-label="Opening hours summary">
+            <div class="floating-badge-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+                <path
+                  d="M12 7.5V12L15 13.8"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div>
+              <p class="floating-badge-title">Open 6 Days a Week</p>
+              <p class="floating-badge-sub">Mon&ndash;Sat 9am&ndash;9pm &middot; Closed Sunday</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Our Specialties Section -->
+    <section class="section specialties-section" id="specialties" aria-labelledby="specialties-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Clinical Departments</p>
+          <h2 id="specialties-heading" class="section-title">Our Specialties</h2>
+          <p class="section-subtitle">
+            Focused medical care delivered by board-certified doctors under one roof in JLT.
+          </p>
+        </div>
+
+        <div class="specialties-grid">
+          <!-- Card 1: General Physician -->
+          <article class="specialty-card">
+            <div class="specialty-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path
+                  d="M8.5 5.5V11.5C8.5 14.5376 10.9624 17 14 17C17.0376 17 19.5 14.5376 19.5 11.5V5.5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M7 5.5H10M18 5.5H21"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M14 17V19.5C14 21.433 15.567 23 17.5 23C19.433 23 21 21.433 21 19.5V16.5"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <circle cx="21" cy="14.5" r="2" stroke="currentColor" stroke-width="2" />
+              </svg>
+            </div>
+            <h3 class="specialty-title">General Physician</h3>
+            <p class="specialty-desc">
+              Comprehensive primary care, preventive health check-ups, and everyday family medicine.
+            </p>
+            <button
+              type="button"
+              class="card-link"
+              data-open-booking
+              data-specialty="General Physician"
+            >
+              Book consultation
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </article>
+
+          <!-- Card 2: ENT -->
+          <article class="specialty-card">
+            <div class="specialty-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path
+                  d="M11 11.5C11 9.01472 13.0147 7 15.5 7C17.9853 7 20 9.01472 20 11.5C20 13.3 18.9 14.7 17.6 15.8C16.5 16.7 15.8 17.7 15.6 19.2C15.4 20.5 14.3 21.5 13 21.5C11.6 21.5 10.5 20.4 10.5 19"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M14.2 11.5C14.2 10.7 14.8 10.1 15.6 10.1C16.4 10.1 17 10.7 17 11.5C17 12.6 15.7 13.3 15 14.2"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M7.5 10C6.5 11.4 6.5 13.6 7.5 15M5.2 8.2C3.6 10.6 3.6 14.4 5.2 16.8"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <h3 class="specialty-title">ENT</h3>
+            <p class="specialty-desc">
+              Specialized diagnosis and relief for ear, nose, throat, allergy, and sinus conditions.
+            </p>
+            <button type="button" class="card-link" data-open-booking data-specialty="ENT">
+              Book consultation
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </article>
+
+          <!-- Card 3: Dentist -->
+          <article class="specialty-card">
+            <div class="specialty-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path
+                  d="M9.6 6.2C7.4 6.2 6 8 6 10.4C6 12.6 7 14.4 7.7 16.4C8.4 18.4 8.7 21.8 10.4 21.8C11.7 21.8 12.1 19 14 19C15.9 19 16.3 21.8 17.6 21.8C19.3 21.8 19.6 18.4 20.3 16.4C21 14.4 22 12.6 22 10.4C22 8 20.6 6.2 18.4 6.2C16.8 6.2 15.7 7.1 14 7.1C12.3 7.1 11.2 6.2 9.6 6.2Z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M9.8 10.2C10.4 9.5 11.3 9.2 12.2 9.4"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </div>
+            <h3 class="specialty-title">Dentist</h3>
+            <p class="specialty-desc">
+              Gentle preventive, restorative, and cosmetic dentistry for healthy, confident smiles.
+            </p>
+            <button type="button" class="card-link" data-open-booking data-specialty="Dentist">
+              Book consultation
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </article>
+
+          <!-- Card 4: Cardiologist -->
+          <article class="specialty-card">
+            <div class="specialty-icon" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path
+                  d="M14 22.2C14 22.2 5.5 16.9 5.5 10.7C5.5 8 7.6 6 10.2 6C11.8 6 13.2 6.8 14 8.1C14.8 6.8 16.2 6 17.8 6C20.4 6 22.5 8 22.5 10.7C22.5 16.9 14 22.2 14 22.2Z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M8.5 13.5H11.2L12.6 10.8L14.8 16L16.3 13.5H19.5"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <h3 class="specialty-title">Cardiologist</h3>
+            <p class="specialty-desc">
+              Thorough heart screenings, ECG diagnostics, and ongoing cardiovascular care plans.
+            </p>
+            <button
+              type="button"
+              class="card-link"
+              data-open-booking
+              data-specialty="Cardiologist"
+            >
+              Book consultation
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section class="section about-section" id="about" aria-labelledby="about-heading">
+      <div class="container about-grid">
+        <div class="about-media">
+          <div class="about-image-frame">
+            <img
+              src="assets/about-clinic.jpg"
+              alt="Clean, bright modern reception lounge overlooking the lake at Lakeside Medical Clinic in JLT, Dubai"
+              width="800"
+              height="600"
+              loading="lazy"
+            />
+          </div>
+        </div>
+
+        <div class="about-content">
+          <p class="section-kicker">About Us</p>
+          <h2 id="about-heading" class="section-title">
+            Modern community healthcare designed around your comfort
+          </h2>
+          <p class="about-lead">
+            Located in Cluster X, Jumeirah Lakes Towers, Lakeside Medical Clinic was built to
+            make high-standard medical care effortless and welcoming for residents, families,
+            and professionals across Dubai.
+          </p>
+          <p class="about-body">
+            From routine annual check-ups to specialist consultations, our clinicians take the
+            time to listen, explain clearly, and coordinate your care without rushed visits or
+            long waiting rooms.
+          </p>
+
+          <ul class="about-pillars">
+            <li>
+              <span class="pillar-check" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path
+                    d="M5 10.5L8.5 14L15 7"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <div>
+                <strong>Experienced Specialists</strong>
+                <span>DHA-licensed physicians focused on clear communication and clinical excellence.</span>
+              </div>
+            </li>
+            <li>
+              <span class="pillar-check" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path
+                    d="M5 10.5L8.5 14L15 7"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <div>
+                <strong>Modern On-Site Diagnostics</strong>
+                <span>Digital dental imaging, ECG testing, and streamlined lab services in one visit.</span>
+              </div>
+            </li>
+            <li>
+              <span class="pillar-check" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path
+                    d="M5 10.5L8.5 14L15 7"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <div>
+                <strong>Convenient JLT Access</strong>
+                <span>Extended evening hours until 9pm Monday through Saturday for busy schedules.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="section contact-section" id="contact" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Visit or Reach Out</p>
+          <h2 id="contact-heading" class="section-title">Contact</h2>
+          <p class="section-subtitle">
+            Walk-ins are welcome, or book ahead to reserve your preferred time slot.
+          </p>
+        </div>
+
+        <div class="contact-grid">
+          <!-- Contact Info Column -->
+          <div class="contact-details">
+            <div class="contact-card">
+              <div class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 21C12 21 18.5 15.2 18.5 10C18.5 6.41015 15.5899 3.5 12 3.5C8.41015 3.5 5.5 6.41015 5.5 10C5.5 15.2 12 21 12 21Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                  />
+                  <circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.9" />
+                </svg>
+              </div>
+              <div>
+                <h3>Clinic Address</h3>
+                <p>Cluster X, JLT, Dubai</p>
+                <span class="contact-note">Easy access via DMCC &amp; Sobha Realty Metro stations</span>
+              </div>
+            </div>
+
+            <div class="contact-card">
+              <div class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M5 6.2C5 5.3 5.7 4.6 6.6 4.6H9C9.7 4.6 10.3 5.1 10.5 5.8L11.2 8.7C11.4 9.4 11.1 10.1 10.5 10.5L9.1 11.4C10.1 13.6 11.9 15.4 14.1 16.4L15 15C15.4 14.4 16.1 14.1 16.8 14.3L19.7 15C20.4 15.2 20.9 15.8 20.9 16.5V18.9C20.9 19.8 20.2 20.5 19.3 20.5H17.8C10.7 20.5 5 14.8 5 7.7V6.2Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3>Phone</h3>
+                <p><a href="tel:+97145550198" class="contact-link">+971 4 555 0198</a></p>
+                <span class="contact-note">Direct reception desk &amp; appointment line</span>
+              </div>
+            </div>
+
+            <div class="contact-card">
+              <div class="contact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9" />
+                  <path
+                    d="M12 7.5V12L15 13.8"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+              <div class="hours-block">
+                <div class="hours-header">
+                  <h3>Opening Hours</h3>
+                  <span class="hours-pill" id="clinic-status-pill">Mon&ndash;Sat Open</span>
+                </div>
+                <dl class="hours-list">
+                  <div class="hours-row">
+                    <dt>Monday &ndash; Saturday</dt>
+                    <dd>9:00 am &ndash; 9:00 pm</dd>
+                  </div>
+                  <div class="hours-row hours-closed">
+                    <dt>Sunday</dt>
+                    <dd>Closed</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Appointment Form Card -->
+          <div class="contact-form-card">
+            <h3>Request an Appointment</h3>
+            <p class="form-intro">
+              Leave your details below and our reception team will confirm your booking shortly.
+            </p>
+            <form id="contact-booking-form" class="booking-form" novalidate>
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="contact-name">Full Name</label>
+                  <input
+                    type="text"
+                    id="contact-name"
+                    name="name"
+                    placeholder="Your full name"
+                    required
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="contact-phone">Phone Number</label>
+                  <input
+                    type="tel"
+                    id="contact-phone"
+                    name="phone"
+                    placeholder="+971 50 000 0000"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-field">
+                  <label for="contact-specialty">Specialty</label>
+                  <select id="contact-specialty" name="specialty" required>
+                    <option value="">Select a specialty</option>
+                    <option value="General Physician">General Physician</option>
+                    <option value="ENT">ENT</option>
+                    <option value="Dentist">Dentist</option>
+                    <option value="Cardiologist">Cardiologist</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="contact-date">Preferred Day</label>
+                  <input type="date" id="contact-date" name="date" required />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="contact-notes">Notes (optional)</label>
+                <textarea
+                  id="contact-notes"
+                  name="notes"
+                  rows="3"
+                  placeholder="Preferred time (morning, afternoon, evening) or brief reason for visit"
+                ></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">
+                Confirm Appointment Request
+              </button>
+              <p class="form-feedback" id="contact-form-feedback" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#home" class="brand brand-light">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="32" height="32" rx="9" fill="currentColor" />
+                <path
+                  d="M16 8.5V23.5M8.5 16H23.5"
+                  stroke="#0A2540"
+                  stroke-width="3.2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span class="brand-text">
+              <span class="brand-name">Lakeside Medical Clinic</span>
+              <span class="brand-location">Expert care, close to home</span>
+            </span>
+          </a>
+        </div>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="#specialties">Our Specialties</a>
+          <a href="#about">About Us</a>
+          <a href="#contact">Contact</a>
+          <a href="tel:+97145550198">+971 4 555 0198</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-meta">Cluster X, JLT, Dubai &middot; Mon&ndash;Sat 9am&ndash;9pm, closed Sunday</p>
+        <p class="footer-credit">
+          Lakeside Medical Clinic &middot; built at London International &middot;
+          <a href="https://lisrc.ae" target="_blank" rel="noopener noreferrer">lisrc.ae</a>
+          &middot; by [Your Name]
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 4-Step Appointment Booking Modal -->
+  <div
+    class="modal-backdrop"
+    id="booking-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+    hidden
+  >
+    <div class="modal-dialog booking-modal-dialog">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Lakeside Medical Clinic &middot; JLT, Dubai</p>
+          <h2 id="modal-title" class="modal-title">Book an Appointment</h2>
+        </div>
+        <button
+          type="button"
+          class="modal-close"
+          id="modal-close"
+          aria-label="Close booking dialog"
+        >
+          &times;
+        </button>
+      </div>
+
+      <!-- Progress Stepper -->
+      <ol class="booking-stepper" id="booking-stepper" aria-label="Booking progress">
+        <li class="stepper-item is-active" data-step-indicator="1">
+          <button type="button" class="stepper-btn" data-jump-step="1">
+            <span class="stepper-num">1</span>
+            <span class="stepper-label">Specialty</span>
+          </button>
+        </li>
+        <li class="stepper-item" data-step-indicator="2">
+          <button type="button" class="stepper-btn" data-jump-step="2">
+            <span class="stepper-num">2</span>
+            <span class="stepper-label">Doctor</span>
+          </button>
+        </li>
+        <li class="stepper-item" data-step-indicator="3">
+          <button type="button" class="stepper-btn" data-jump-step="3">
+            <span class="stepper-num">3</span>
+            <span class="stepper-label">Date &amp; Time</span>
+          </button>
+        </li>
+        <li class="stepper-item" data-step-indicator="4">
+          <button type="button" class="stepper-btn" data-jump-step="4">
+            <span class="stepper-num">4</span>
+            <span class="stepper-label">Details</span>
+          </button>
+        </li>
+      </ol>
+
+      <div id="booking-flow-body">
+        <p class="booking-cancel-notice" id="booking-cancel-notice" hidden>
+          Checkout was cancelled &mdash; your deposit was not charged. You can adjust your booking or try again below.
+        </p>
+
+        <!-- Step 1: Choose Specialty -->
+        <section class="booking-step" data-step="1" aria-labelledby="step-1-title">
+          <h3 id="step-1-title" class="step-heading">Step 1: Choose a specialty</h3>
+          <p class="step-subtext">Select the medical department for your visit.</p>
+
+          <div class="choice-grid choice-grid-2" id="specialty-choice-list" role="radiogroup" aria-label="Medical specialty">
+            <button type="button" class="choice-card" data-select-specialty="General Physician" role="radio" aria-checked="false">
+              <span class="choice-title">General Physician</span>
+              <span class="choice-meta">Primary &amp; family care</span>
+            </button>
+            <button type="button" class="choice-card" data-select-specialty="ENT" role="radio" aria-checked="false">
+              <span class="choice-title">ENT</span>
+              <span class="choice-meta">Ear, nose &amp; throat</span>
+            </button>
+            <button type="button" class="choice-card" data-select-specialty="Dentist" role="radio" aria-checked="false">
+              <span class="choice-title">Dentist</span>
+              <span class="choice-meta">Preventive &amp; cosmetic dentistry</span>
+            </button>
+            <button type="button" class="choice-card" data-select-specialty="Cardiologist" role="radio" aria-checked="false">
+              <span class="choice-title">Cardiologist</span>
+              <span class="choice-meta">Heart &amp; cardiovascular care</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Step 2: Choose Doctor -->
+        <section class="booking-step" data-step="2" aria-labelledby="step-2-title" hidden>
+          <h3 id="step-2-title" class="step-heading">Step 2: Choose a doctor</h3>
+          <p class="step-subtext" id="step-2-subtext">Select your specialist for this appointment.</p>
+
+          <div class="doctor-choice-list" id="doctor-choice-list" role="radiogroup" aria-label="Doctor"></div>
+        </section>
+
+        <!-- Step 3: Choose Date & Time Slot -->
+        <section class="booking-step" data-step="3" aria-labelledby="step-3-title" hidden>
+          <h3 id="step-3-title" class="step-heading">Step 3: Choose a date and time slot</h3>
+          <p class="step-subtext">Open Mon&ndash;Sat, 9:00 AM &ndash; 9:00 PM (30-minute slots). Closed Sundays.</p>
+
+          <div class="form-field step-date-field">
+            <label for="booking-date">Appointment Date</label>
+            <input type="date" id="booking-date" name="date" required />
+          </div>
+
+          <p class="slot-notice" id="booking-date-notice" hidden></p>
+
+          <div class="time-slots-wrapper" id="time-slots-wrapper">
+            <div class="time-group">
+              <p class="time-group-label">Morning (9:00 AM &ndash; 11:30 AM)</p>
+              <div class="time-slot-grid" id="slots-morning" role="radiogroup" aria-label="Morning time slots"></div>
+            </div>
+            <div class="time-group">
+              <p class="time-group-label">Afternoon (12:00 PM &ndash; 4:30 PM)</p>
+              <div class="time-slot-grid" id="slots-afternoon" role="radiogroup" aria-label="Afternoon time slots"></div>
+            </div>
+            <div class="time-group">
+              <p class="time-group-label">Evening (5:00 PM &ndash; 9:00 PM)</p>
+              <div class="time-slot-grid" id="slots-evening" role="radiogroup" aria-label="Evening time slots"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 4: Patient Details & Booking Summary -->
+        <section class="booking-step" data-step="4" aria-labelledby="step-4-title" hidden>
+          <h3 id="step-4-title" class="step-heading">Step 4: Patient details &amp; summary</h3>
+          <p class="step-subtext">Enter your contact details and review your booking summary.</p>
+
+          <form id="modal-booking-form" class="booking-form" novalidate>
+            <div class="form-field">
+              <label for="booking-name">Patient Name</label>
+              <input
+                type="text"
+                id="booking-name"
+                name="name"
+                placeholder="Full name"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="booking-phone">Phone</label>
+                <input
+                  type="tel"
+                  id="booking-phone"
+                  name="phone"
+                  placeholder="+971 50 000 0000"
+                  autocomplete="tel"
+                  required
+                />
+              </div>
+              <div class="form-field">
+                <label for="booking-email">Email</label>
+                <input
+                  type="email"
+                  id="booking-email"
+                  name="email"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- Payment Method Option Selector -->
+            <div class="payment-method-section">
+              <p class="payment-method-label">Deposit Payment Method (AED 100.00 Refundable)</p>
+              <div class="payment-method-tabs" role="radiogroup" aria-label="Deposit payment method">
+                <button
+                  type="button"
+                  class="payment-method-tab is-selected"
+                  data-payment-method="card"
+                  role="radio"
+                  aria-checked="true"
+                >
+                  Enter Card Details
+                </button>
+                <button
+                  type="button"
+                  class="payment-method-tab"
+                  data-payment-method="stripe_checkout"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  Stripe Hosted Checkout
+                </button>
+              </div>
+
+              <!-- Option A: Inline Test Card Details -->
+              <div class="card-details-panel" id="card-details-panel">
+                <div class="test-card-bar">
+                  <span>Test mode only &mdash; use <code>4242 4242 4242 4242</code> (never a real card)</span>
+                  <button type="button" class="btn-link-inline" id="fill-test-card-btn">
+                    Fill test card
+                  </button>
+                </div>
+
+                <div class="form-field">
+                  <label for="card-name">Cardholder Name</label>
+                  <input
+                    type="text"
+                    id="card-name"
+                    name="cardName"
+                    placeholder="Name on card"
+                    autocomplete="cc-name"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="card-number">Card Number</label>
+                  <input
+                    type="text"
+                    id="card-number"
+                    name="cardNumber"
+                    inputmode="numeric"
+                    maxlength="19"
+                    placeholder="4242 4242 4242 4242"
+                    autocomplete="cc-number"
+                  />
+                </div>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label for="card-expiry">Expiry (MM/YY)</label>
+                    <input
+                      type="text"
+                      id="card-expiry"
+                      name="cardExpiry"
+                      inputmode="numeric"
+                      maxlength="5"
+                      placeholder="12/28"
+                      autocomplete="cc-exp"
+                    />
+                  </div>
+                  <div class="form-field">
+                    <label for="card-cvc">CVC</label>
+                    <input
+                      type="text"
+                      id="card-cvc"
+                      name="cardCvc"
+                      inputmode="numeric"
+                      maxlength="4"
+                      placeholder="424"
+                      autocomplete="cc-csc"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Option B: Stripe Hosted Checkout Info -->
+              <div class="stripe-redirect-panel" id="stripe-redirect-panel" hidden>
+                <p class="deposit-note">
+                  Save your appointment as <em>Pending</em> and complete your AED 100 refundable consultation deposit on Stripe&rsquo;s secure sandbox checkout page.
+                </p>
+              </div>
+            </div>
+
+            <div class="booking-summary" aria-label="Booking summary">
+              <h4 class="summary-heading">Appointment Summary</h4>
+              <dl class="summary-list">
+                <div class="summary-row">
+                  <dt>Specialty</dt>
+                  <dd id="summary-specialty">&mdash;</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Doctor</dt>
+                  <dd id="summary-doctor">&mdash;</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Date</dt>
+                  <dd id="summary-date">&mdash;</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Time</dt>
+                  <dd id="summary-time">&mdash;</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Patient</dt>
+                  <dd id="summary-patient">&mdash;</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Phone</dt>
+                  <dd id="summary-phone">&mdash;</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Email</dt>
+                  <dd id="summary-email">&mdash;</dd>
+                </div>
+                <div class="summary-row">
+                  <dt>Clinic</dt>
+                  <dd>Lakeside Medical Clinic, Cluster X, JLT, Dubai</dd>
+                </div>
+                <div class="summary-row summary-row-deposit">
+                  <dt>Consultation Deposit</dt>
+                  <dd>AED 100.00 (Refundable &middot; Sandbox)</dd>
+                </div>
+              </dl>
+            </div>
+          </form>
+        </section>
+
+        <!-- Step Validation Feedback -->
+        <p class="form-feedback booking-step-feedback" id="booking-step-feedback" role="status" aria-live="polite"></p>
+
+        <!-- Modal Step Footer Controls -->
+        <div class="modal-footer-actions" id="booking-footer-actions">
+          <button type="button" class="btn btn-secondary" id="booking-back-btn" hidden>
+            &larr; Back
+          </button>
+          <button type="button" class="btn btn-primary" id="booking-next-btn">
+            Continue &rarr;
+          </button>
+          <button type="button" class="btn btn-stripe" id="booking-stripe-btn" hidden>
+            <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="2.5" y="4.5" width="15" height="11" rx="2.2" stroke="currentColor" stroke-width="1.7" />
+              <path d="M2.5 8.5H17.5" stroke="currentColor" stroke-width="1.7" />
+            </svg>
+            Pay AED 100 with Stripe
+          </button>
+          <button type="button" class="btn btn-primary" id="booking-confirm-btn" hidden>
+            Confirm booking
+          </button>
+        </div>
+      </div>
+
+      <!-- Booking Confirmation View -->
+      <div class="booking-confirmation" id="booking-confirmation" hidden>
+        <div class="confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="2.2" />
+            <path
+              d="M9 14.5L12.5 18L19.2 10.8"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <h3 class="confirm-title">Booking Confirmed</h3>
+        <p class="confirm-subtitle">
+          Booking ID <strong id="confirm-ref">LMC-0000</strong> &middot;
+          <span class="confirm-status-badge" id="confirm-status">booked</span>
+        </p>
+
+        <div class="booking-summary">
+          <dl class="summary-list">
+            <div class="summary-row">
+              <dt>Patient Name</dt>
+              <dd id="confirm-patient">&mdash;</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Phone</dt>
+              <dd id="confirm-phone">&mdash;</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Email</dt>
+              <dd id="confirm-email">&mdash;</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Specialty</dt>
+              <dd id="confirm-specialty">&mdash;</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Doctor</dt>
+              <dd id="confirm-doctor">&mdash;</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Date &amp; Time</dt>
+              <dd id="confirm-datetime">&mdash;</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Deposit Paid</dt>
+              <dd id="confirm-deposit">AED 100.00 (Refundable)</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Location</dt>
+              <dd>Lakeside Medical Clinic, Cluster X, JLT, Dubai</dd>
+            </div>
+            <div class="summary-row">
+              <dt>Booked At</dt>
+              <dd id="confirm-created-at">&mdash;</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="confirm-actions">
+          <a href="my-appointments.html" class="btn btn-secondary" id="booking-view-all-link">
+            My Appointments
+          </a>
+          <button type="button" class="btn btn-secondary" id="booking-another-btn">
+            Book another
+          </button>
+          <button type="button" class="btn btn-primary" id="booking-done-btn">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="script.js?v=9"></script>
+</body>
+</html>

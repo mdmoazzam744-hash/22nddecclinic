@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Login | Lakeside Medical Clinic</title>
+  <meta
+    name="description"
+    content="Log in or sign up to view and manage your appointments at Lakeside Medical Clinic in JLT, Dubai."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=5" />
+</head>
+<body class="page-subpage">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Sticky Navbar -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="index.html#home" class="brand" aria-label="Lakeside Medical Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="8" fill="currentColor" />
+            <path
+              d="M14 7.5V20.5M7.5 14H20.5"
+              stroke="#FFFFFF"
+              stroke-width="2.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-name">Lakeside Medical</span>
+      </a>
+
+      <nav class="site-nav" id="primary-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="index.html#home" class="nav-link">Home</a></li>
+          <li><a href="index.html#specialties" class="nav-link">Specialties</a></li>
+          <li><a href="index.html#about" class="nav-link">About</a></li>
+          <li><a href="index.html#contact" class="nav-link">Contact</a></li>
+          <li><a href="login.html" class="nav-link is-active" id="nav-auth-link">Patient Login</a></li>
+        </ul>
+        <a href="index.html?book=1" class="btn btn-primary btn-sm nav-cta">
+          Book an appointment
+        </a>
+      </nav>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="portal-main">
+    <div class="container auth-container">
+      <!-- Required Demo Mode Banner -->
+      <div class="demo-banner" role="note">
+        <span class="demo-banner-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.8" />
+            <path d="M10 9V14M10 6.5V6.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span>Demo mode &mdash; data is stored on this device only</span>
+      </div>
+
+      <!-- Quick Demo Credentials Helper -->
+      <div class="demo-credentials-box">
+        <div class="demo-credentials-info">
+          <p class="demo-credentials-title">Demo Patient Account</p>
+          <p class="demo-credentials-line">
+            Email: <code>demo@lakesidemedical.ae</code> &middot; Password: <code>demo1234</code>
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="fill-demo-btn">
+          Fill demo
+        </button>
+      </div>
+
+      <section class="auth-card" aria-labelledby="auth-heading">
+        <div class="auth-header">
+          <p class="section-kicker">Patient Portal</p>
+          <h1 id="auth-heading" class="auth-title">Access My Appointments</h1>
+          <p class="auth-subtitle">
+            Use the same email address you book with to view or cancel your appointments.
+          </p>
+        </div>
+
+        <!-- Tab Switcher: Log In / Sign Up -->
+        <div class="auth-tabs" role="tablist" aria-label="Account mode">
+          <button
+            type="button"
+            class="auth-tab is-active"
+            id="tab-login"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-login"
+          >
+            Log In
+          </button>
+          <button
+            type="button"
+            class="auth-tab"
+            id="tab-signup"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-signup"
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <!-- Log In Panel -->
+        <form id="panel-login" class="booking-form auth-panel" role="tabpanel" aria-labelledby="tab-login" novalidate>
+          <div class="form-field">
+            <label for="login-email">Email</label>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <div class="form-field">
+            <label for="login-password">Password</label>
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Log In</button>
+          <p class="form-feedback" id="login-feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <!-- Sign Up Panel -->
+        <form id="panel-signup" class="booking-form auth-panel" role="tabpanel" aria-labelledby="tab-signup" hidden novalidate>
+          <div class="form-field">
+            <label for="signup-name">Full Name (optional)</label>
+            <input
+              type="text"
+              id="signup-name"
+              name="name"
+              placeholder="Your full name"
+              autocomplete="name"
+            />
+          </div>
+          <div class="form-field">
+            <label for="signup-email">Email</label>
+            <input
+              type="email"
+              id="signup-email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+          <div class="form-field">
+            <label for="signup-password">Password</label>
+            <input
+              type="password"
+              id="signup-password"
+              name="password"
+              placeholder="At least 6 characters"
+              autocomplete="new-password"
+              minlength="6"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+          <p class="form-feedback" id="signup-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p class="footer-meta">Cluster X, JLT, Dubai &middot; Mon&ndash;Sat 9am&ndash;9pm, closed Sunday</p>
+        <p class="footer-credit">
+          Lakeside Medical Clinic &middot; built at London International &middot;
+          <a href="https://lisrc.ae" target="_blank" rel="noopener noreferrer">lisrc.ae</a>
+          &middot; by [Your Name]
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="auth.js?v=5"></script>
+</body>
+</html>
