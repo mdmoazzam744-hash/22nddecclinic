@@ -25,6 +25,20 @@ const signupFeedback = document.getElementById("signup-feedback");
 const fillDemoBtn = document.getElementById("fill-demo-btn");
 const loginEmailInput = document.getElementById("login-email");
 const loginPasswordInput = document.getElementById("login-password");
+const navAdminItem = document.getElementById("nav-admin-item");
+
+async function syncAdminNav() {
+  if (!navAdminItem) return;
+  try {
+    const res = await fetch("/api/auth/me");
+    if (!res.ok) return;
+    const data = await res.json();
+    navAdminItem.hidden = !(data.authenticated && data.user?.role === "admin");
+  } catch {
+    navAdminItem.hidden = true;
+  }
+}
+syncAdminNav();
 
 if (menuToggle && primaryNav) {
   menuToggle.addEventListener("click", () => {
@@ -74,11 +88,29 @@ if (params.get("mode") === "signup") {
 }
 
 if (panelLogin) {
-  panelLogin.addEventListener("submit", (event) => {
+  panelLogin.addEventListener("submit", async (event) => {
     event.preventDefault();
     const formData = new FormData(panelLogin);
     const email = String(formData.get("email") || "");
     const password = String(formData.get("password") || "");
+
+    // Check server-side auth first (supports admin role & server-registered users)
+    try {
+      const serverRes = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      if (serverRes.ok) {
+        const serverData = await serverRes.json();
+        if (serverData.ok && serverData.user?.role === "admin") {
+          window.location.href = "/admin";
+          return;
+        }
+      }
+    } catch {
+      // Fall through to local patient login
+    }
 
     const result = loginUser(email, password);
     if (!result.ok) {
@@ -94,7 +126,7 @@ if (panelLogin) {
 }
 
 if (panelSignup) {
-  panelSignup.addEventListener("submit", (event) => {
+  panelSignup.addEventListener("submit", async (event) => {
     event.preventDefault();
     const formData = new FormData(panelSignup);
     const name = String(formData.get("name") || "");
@@ -108,6 +140,17 @@ if (panelSignup) {
         signupFeedback.className = "form-feedback is-error";
       }
       return;
+    }
+
+    // Best-effort sync to server users table (always role "patient")
+    try {
+      await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password }),
+      });
+    } catch {
+      // Keep local sign-up working offline
     }
 
     window.location.href = "my-appointments.html";

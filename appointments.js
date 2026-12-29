@@ -19,6 +19,20 @@ const emptyEmailEl = document.getElementById("empty-user-email");
 const appointmentsListEl = document.getElementById("appointments-list");
 const emptyStateEl = document.getElementById("appointments-empty");
 const appointmentsFeedbackEl = document.getElementById("appointments-feedback");
+const navAdminItem = document.getElementById("nav-admin-item");
+
+async function syncAdminNav() {
+  if (!navAdminItem) return;
+  try {
+    const res = await fetch("/api/auth/me");
+    if (!res.ok) return;
+    const data = await res.json();
+    navAdminItem.hidden = !(data.authenticated && data.user?.role === "admin");
+  } catch {
+    navAdminItem.hidden = true;
+  }
+}
+syncAdminNav();
 
 if (menuToggle && primaryNav) {
   menuToggle.addEventListener("click", () => {
@@ -29,8 +43,13 @@ if (menuToggle && primaryNav) {
 }
 
 if (logoutBtn) {
-  logoutBtn.addEventListener("click", () => {
+  logoutBtn.addEventListener("click", async () => {
     logoutUser();
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // Ignore network errors
+    }
     window.location.href = "login.html";
   });
 }

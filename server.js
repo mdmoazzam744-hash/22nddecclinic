@@ -3,12 +3,14 @@ require("dotenv").config();
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
+const bcrypt = require("bcryptjs");
 const nodeModule = require("module");
 const stripTypeScriptTypes =
   typeof nodeModule.stripTypeScriptTypes === "function"
     ? nodeModule.stripTypeScriptTypes
     : null;
 const defaultDb = require("./data/db");
+const appointmentService = require("./services/appointmentService");
 const {
   getSandboxStripeClient,
   formatAppointmentDatetime,
@@ -17,12 +19,23 @@ const {
   processSandboxCardDeposit,
   createCheckoutForExistingAppointment,
 } = require("./services/paymentService");
+const {
+  setSessionCookie,
+  clearSessionCookie,
+  getAuthenticatedUser,
+  createRequireAdmin,
+} = require("./middleware/authMiddleware");
 
 const PORT = Number(process.env.PORT) || 8080;
 const ROOT_DIR = __dirname;
 
 // Explicit literal paths so Vercel's Node File Trace (@vercel/nft) bundles
 // every frontend asset cleanly into the serverless function.
+// Note: admin.html is intentionally NOT in STATIC_FILE_MAP so it can ONLY be
+// served through GET /admin behind the requireAdmin middleware.
+const ADMIN_PAGE_PATH = path.join(ROOT_DIR, "admin.html");
+const ADMIN_LOGIN_PAGE_PATH = path.join(ROOT_DIR, "admin-login.html");
+
 const STATIC_FILE_MAP = {
   "index.html": {
     filePath: path.join(ROOT_DIR, "index.html"),
@@ -50,6 +63,10 @@ const STATIC_FILE_MAP = {
   },
   "appointments.js": {
     filePath: path.join(ROOT_DIR, "appointments.js"),
+    contentType: "application/javascript; charset=utf-8",
+  },
+  "admin.js": {
+    filePath: path.join(ROOT_DIR, "admin.js"),
     contentType: "application/javascript; charset=utf-8",
   },
   "storage.ts": {
@@ -187,7 +204,7 @@ function renderBookingResultPage({ paid, heading, message, appointment }) {
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link rel="stylesheet" href="/styles.css?v=11" />
 </head>
 <body class="page-subpage">
   <header class="site-header">
@@ -233,7 +250,7 @@ function renderBookingResultPage({ paid, heading, message, appointment }) {
         <p class="footer-credit">
           Lakeside Medical Clinic &middot; built at London International &middot;
           <a href="https://lisrc.ae" target="_blank" rel="noopener noreferrer">lisrc.ae</a>
-          &middot; by [Your Name]
+          &middot; by Moazzam Ali Mohammed
         </p>
       </div>
     </div>
@@ -243,13 +260,166 @@ function renderBookingResultPage({ paid, heading, message, appointment }) {
 </html>`;
 }
 
-function createApp({ stripeClient = null, db = defaultDb } = {}) {
+function createApp({ stripeClient = null, db = defaultDb, seedAdmin = true } = {}) {
   const app = express();
+  const requireAdmin = createRequireAdmin(db);
+
+  if (seedAdmin && typeof db.seedAdminUser === "function") {
+    db.seedAdminUser();
+  }
 
   app.use(express.json());
   app.use(express.urlencoded({ extended: false }));
 
-  // Stripe Sandbox Checkout API
+  // ==========================================================================
+  // Server-Side Auth Routes (bcryptjs + signed HttpOnly cookie)
+  // ==========================================================================
+  app.get("/api/auth/me", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const user = getAuthenticatedUser(req, db);
+    if (!user) {
+      return res.json({ authenticated: false, user: null });
+    }
+    return res.json({ authenticated: true, user });
+  });
+
+  app.post("/api/auth/signup", async (req, res) => {
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const password = String(req.body?.password || "").trim();
+    const name = String(req.body?.name || "").trim();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ ok: false, error: "Please enter a valid email address." });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({
+        ok: false,
+        error: "Password must be at least 6 characters long.",
+      });
+    }
+
+    const existing = db.findUserByEmail(email);
+    if (existing) {
+      return res.status(409).json({
+        ok: false,
+        error: "An account with this email already exists. Please log in instead.",
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    // Public sign-ups always receive role "patient"
+    const created = db.createUser({
+      name,
+      email,
+      passwordHash,
+      role: "patient",
+    });
+
+    const safeUser = {
+      id: created.id,
+      name: created.name,
+      email: created.email,
+      role: created.role,
+    };
+    setSessionCookie(res, safeUser);
+    return res.status(201).json({ ok: true, user: safeUser });
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    const email = String(req.body?.email || "").trim().toLowerCase();
+    const password = String(req.body?.password || "").trim();
+
+    if (!email || !password) {
+      return res
+        .status(400)
+        .json({ ok: false, error: "Please enter both email and password." });
+    }
+
+    const user = db.findUserByEmail(email);
+    if (!user) {
+      return res
+        .status(401)
+        .json({ ok: false, error: "Invalid email or password." });
+    }
+
+    const valid = await bcrypt.compare(password, user.password_hash);
+    if (!valid) {
+      return res
+        .status(401)
+        .json({ ok: false, error: "Invalid email or password." });
+    }
+
+    const safeUser = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role || "patient",
+    };
+    setSessionCookie(res, safeUser);
+    return res.json({ ok: true, user: safeUser });
+  });
+
+  app.post("/api/auth/logout", (_req, res) => {
+    clearSessionCookie(res);
+    return res.json({ ok: true });
+  });
+
+  // ==========================================================================
+  // Admin Login & Password-Protected /admin Dashboard + APIs
+  // (Every /admin page and every /admin action is guarded by requireAdmin)
+  // ==========================================================================
+  app.get("/admin/login", (req, res) => {
+    const user = getAuthenticatedUser(req, db);
+    if (user && user.role === "admin") {
+      return res.redirect("/admin");
+    }
+    res.setHeader("Cache-Control", "no-store");
+    res.type("text/html; charset=utf-8");
+    return res.sendFile(ADMIN_LOGIN_PAGE_PATH);
+  });
+
+  app.get("/admin", requireAdmin, (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.type("text/html; charset=utf-8");
+    return res.sendFile(ADMIN_PAGE_PATH);
+  });
+
+  app.get("/admin/api/today", requireAdmin, (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const todayData = appointmentService.getTodayAppointmentsGroupedByDoctor({ db });
+    return res.json(todayData);
+  });
+
+  app.get("/admin/api/appointments", requireAdmin, (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const appointments = appointmentService.listAppointments({
+      date: req.query.date,
+      doctor: req.query.doctor,
+      status: req.query.status,
+      search: req.query.search,
+      db,
+    });
+    const doctors = appointmentService.getAvailableDoctors({ db });
+    return res.json({ appointments, doctors });
+  });
+
+  app.post("/admin/api/appointments/:id/status", requireAdmin, (req, res) => {
+    const result = appointmentService.updateAppointmentStatus({
+      id: req.params.id,
+      status: req.body?.status,
+      db,
+    });
+
+    if (!result.ok) {
+      return res.status(result.statusCode || 400).json({ error: result.error });
+    }
+
+    return res.json({ ok: true, appointment: result.appointment });
+  });
+
+  // ==========================================================================
+  // Stripe Sandbox Checkout & Card Deposit APIs
+  // ==========================================================================
   app.post("/api/bookings/checkout", async (req, res) => {
     try {
       const result = await createDepositCheckout({
@@ -279,7 +449,6 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
     }
   });
 
-  // Inline Sandbox Card Details Deposit API
   app.post("/api/bookings/pay-by-card", async (req, res) => {
     try {
       const { card, ...booking } = req.body || {};
@@ -346,12 +515,13 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
   // Cancel URL target: opens the landing page with the booking flow ready
   app.get("/booking", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
-    res.sendFile(path.join(ROOT_DIR, "index.html"));
+    res.type("text/html; charset=utf-8");
+    res.sendFile(STATIC_FILE_MAP["index.html"].filePath);
   });
 
-  // Serve storage.ts as stripped ES module JS at /api/storage.js (safe on Vercel static CDN)
+  // Serve storage.ts as stripped ES module JS at /api/storage.js
   app.get("/api/storage.js", (_req, res) => {
-    const filePath = path.join(ROOT_DIR, "storage.ts");
+    const filePath = STATIC_FILE_MAP["storage.ts"].filePath;
     res.setHeader("Cache-Control", "no-store");
     try {
       const source = fs.readFileSync(filePath, "utf8");
@@ -367,22 +537,27 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
     }
   });
 
-  // Read & cancel appointments stored in SQLite (used to keep My Appointments in sync)
+  // Patient appointments API (all reads/updates go through appointmentService)
   app.get("/api/appointments", (req, res) => {
     const email = String(req.query.email || "").trim();
     if (!email) return res.json({ appointments: [] });
-    return res.json({ appointments: db.getAppointmentsByPatientEmail(email) });
+    return res.json({
+      appointments: appointmentService.getAppointmentsByEmail(email, { db }),
+    });
   });
 
   app.post("/api/appointments/:id/cancel", (req, res) => {
-    const updated = db.updateAppointmentStatusById(req.params.id, "cancelled");
-    if (!updated) {
-      return res.status(404).json({ error: "Appointment not found." });
+    const result = appointmentService.updateAppointmentStatus({
+      id: req.params.id,
+      status: "Cancelled",
+      db,
+    });
+    if (!result.ok) {
+      return res.status(result.statusCode || 404).json({ error: result.error });
     }
-    return res.json({ appointment: updated });
+    return res.json({ appointment: result.appointment });
   });
 
-  // Start Stripe Checkout for an existing Pending appointment
   app.post("/api/appointments/:id/checkout", async (req, res) => {
     try {
       const result = await createCheckoutForExistingAppointment({
@@ -412,7 +587,9 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
     }
   });
 
+  // ==========================================================================
   // Safe Frontend Static Serving (explicitly traced for Vercel + local)
+  // ==========================================================================
   app.get("/assets/:assetName", (req, res, next) => {
     const assetEntry = ASSET_FILE_MAP[req.params.assetName];
     if (!assetEntry) {

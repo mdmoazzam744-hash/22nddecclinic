@@ -2,6 +2,7 @@ import { getCurrentSession, upsertAppointment } from "/api/storage.js";
 
 const siteHeader = document.getElementById("site-header");
 const navAuthLink = document.getElementById("nav-auth-link");
+const navAdminItem = document.getElementById("nav-admin-item");
   const menuToggle = document.getElementById("menu-toggle");
   const primaryNav = document.getElementById("primary-nav");
   const navLinks = document.querySelectorAll(".nav-link");
@@ -130,7 +131,23 @@ const navAuthLink = document.getElementById("nav-auth-link");
     }
   }
 
+  async function syncAdminNav() {
+    if (!navAdminItem) return;
+    try {
+      const res = await fetch("/api/auth/me");
+      if (!res.ok) {
+        navAdminItem.hidden = true;
+        return;
+      }
+      const data = await res.json();
+      navAdminItem.hidden = !(data.authenticated && data.user?.role === "admin");
+    } catch {
+      navAdminItem.hidden = true;
+    }
+  }
+
   syncAuthNav();
+  syncAdminNav();
   window.addEventListener("storage", syncAuthNav);
 
   window.addEventListener("scroll", updateNavbarState, { passive: true });

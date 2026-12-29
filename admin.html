@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Lakeside Medical Clinic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css?v=11" />
+</head>
+<body class="page-subpage">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Sticky Navbar -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="/#home" class="brand" aria-label="Lakeside Medical Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="8" fill="currentColor" />
+            <path
+              d="M14 7.5V20.5M7.5 14H20.5"
+              stroke="#FFFFFF"
+              stroke-width="2.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-name">Lakeside Medical</span>
+      </a>
+
+      <nav class="site-nav" id="primary-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a href="/#home" class="nav-link">Home</a></li>
+          <li><a href="/#specialties" class="nav-link">Specialties</a></li>
+          <li><a href="/#about" class="nav-link">About</a></li>
+          <li><a href="/#contact" class="nav-link">Contact</a></li>
+          <li><a href="/admin" class="nav-link is-active">Admin</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="admin-logout-btn">
+            Log out
+          </button>
+        </div>
+      </nav>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="menu-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+        <span class="menu-bar"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main-content" class="portal-main admin-main">
+    <div class="container admin-container">
+      <!-- Dashboard Header with required labels -->
+      <section class="admin-banner" aria-labelledby="admin-dashboard-title">
+        <div class="admin-banner-meta">
+          <p class="admin-banner-label">
+            Lakeside Medical Admin &mdash; London International &middot;
+            <a href="https://lisrc.ae" target="_blank" rel="noopener noreferrer">lisrc.ae</a>
+          </p>
+          <span class="admin-banner-author">by Moazzam Ali Mohammed</span>
+        </div>
+
+        <div class="admin-banner-main">
+          <div>
+            <h1 id="admin-dashboard-title" class="admin-title">Clinic Operations Dashboard</h1>
+            <p class="admin-subtitle">
+              Dubai Schedule (<span id="dubai-today-date">&mdash;</span> &middot; Asia/Dubai)
+              &middot; Signed in as <strong id="admin-user-email">admin</strong>
+            </p>
+          </div>
+          <div class="admin-today-stat" aria-label="Today's appointment count">
+            <span class="stat-label">Today&rsquo;s Appointments</span>
+            <strong class="stat-value" id="today-count">0</strong>
+          </div>
+        </div>
+
+        <div class="admin-status-pills" id="today-status-pills" aria-label="Today's status breakdown"></div>
+      </section>
+
+      <p class="form-feedback admin-feedback" id="admin-feedback" role="status" aria-live="polite"></p>
+
+      <!-- Section 1: Today's Appointments Grouped by Doctor -->
+      <section class="admin-section" aria-labelledby="today-heading">
+        <div class="admin-section-header">
+          <div>
+            <p class="section-kicker">Today &middot; Asia/Dubai</p>
+            <h2 id="today-heading" class="admin-section-title">Today&rsquo;s Appointments by Doctor</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="admin-refresh-btn">
+            Refresh
+          </button>
+        </div>
+
+        <div id="today-groups" class="doctor-groups-grid"></div>
+        <div id="today-empty" class="empty-state admin-empty" hidden>
+          <h3>No appointments scheduled for today</h3>
+          <p>Any appointments booked for today in Asia/Dubai time will appear here grouped by doctor.</p>
+        </div>
+      </section>
+
+      <!-- Section 2: All Appointments (Newest First) with Filters & Search -->
+      <section class="admin-section" aria-labelledby="all-heading">
+        <div class="admin-section-header">
+          <div>
+            <p class="section-kicker">Full Schedule</p>
+            <h2 id="all-heading" class="admin-section-title">
+              All Appointments <span class="count-chip" id="all-count-chip">0</span>
+            </h2>
+          </div>
+        </div>
+
+        <div class="admin-filters" aria-label="Filter appointments">
+          <div class="form-field">
+            <label for="filter-search">Search Patient or Phone</label>
+            <input
+              type="search"
+              id="filter-search"
+              placeholder="Name or phone number..."
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="filter-date">Date</label>
+            <input type="date" id="filter-date" />
+          </div>
+
+          <div class="form-field">
+            <label for="filter-doctor">Doctor</label>
+            <select id="filter-doctor">
+              <option value="">All Doctors</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="filter-status">Status</label>
+            <select id="filter-status">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Booked">Booked</option>
+              <option value="Arrived">Arrived</option>
+              <option value="Done">Done</option>
+              <option value="No-show">No-show</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div class="filter-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="clear-filters-btn">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap" id="all-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Patient</th>
+                <th>Phone</th>
+                <th>Doctor</th>
+                <th>Specialty</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="all-appointments-body"></tbody>
+          </table>
+        </div>
+
+        <div id="all-empty" class="empty-state admin-empty" hidden>
+          <h3>No matching appointments</h3>
+          <p>Try clearing your filters or search term to see all bookings.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p class="footer-meta">Cluster X, JLT, Dubai &middot; Mon&ndash;Sat 9am&ndash;9pm, closed Sunday</p>
+        <p class="footer-credit">
+          Lakeside Medical Clinic &middot; built at London International &middot;
+          <a href="https://lisrc.ae" target="_blank" rel="noopener noreferrer">lisrc.ae</a>
+          &middot; by Moazzam Ali Mohammed
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/admin.js?v=11"></script>
+</body>
+</html>

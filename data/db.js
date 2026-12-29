@@ -1,6 +1,7 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const bcrypt = require("bcryptjs");
 
 const DEFAULT_DB_PATH = process.env.VERCEL
   ? path.join(os.tmpdir(), "lakeside.db")
@@ -8,10 +9,10 @@ const DEFAULT_DB_PATH = process.env.VERCEL
 
 const DB_PATH = path.resolve(process.env.DB_PATH || DEFAULT_DB_PATH);
 
-function generateAppointmentId() {
+function generateId(prefix) {
   const randomPart = Math.floor(1000 + Math.random() * 9000);
   const timePart = Date.now().toString(36).slice(-4).toUpperCase();
-  return `LMC-${timePart}-${randomPart}`;
+  return `${prefix}-${timePart}-${randomPart}`;
 }
 
 function normalizeEmail(email) {
@@ -19,14 +20,15 @@ function normalizeEmail(email) {
 }
 
 let db = null;
-const memoryStore = new Map();
+const memoryAppointments = new Map();
+const memoryUsers = new Map();
 
 function initSqlite() {
   const { DatabaseSync } = require("node:sqlite");
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const instance = new DatabaseSync(DB_PATH);
 
-  // Ensure appointments table exists without overwriting existing bookings
+  // 1. Appointments table (preserve existing rows)
   instance.exec(`
     CREATE TABLE IF NOT EXISTS appointments (
       id TEXT PRIMARY KEY,
@@ -41,12 +43,10 @@ function initSqlite() {
     )
   `);
 
-  // Add stripeSessionId column only if it is missing so existing bookings are kept
-  const existingColumns = instance.prepare("PRAGMA table_info(appointments)").all();
-  const hasStripeSessionId = existingColumns.some(
+  const apptColumns = instance.prepare("PRAGMA table_info(appointments)").all();
+  const hasStripeSessionId = apptColumns.some(
     (column) => column.name === "stripeSessionId"
   );
-
   if (!hasStripeSessionId) {
     instance.exec("ALTER TABLE appointments ADD COLUMN stripeSessionId TEXT");
   }
@@ -55,6 +55,26 @@ function initSqlite() {
     "CREATE INDEX IF NOT EXISTS idx_appointments_stripe_session ON appointments(stripeSessionId)"
   );
 
+  // 2. Users table (preserve existing rows)
+  instance.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL DEFAULT '',
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )
+  `);
+
+  // Add role column (default "patient") ONLY if it is missing
+  const userColumns = instance.prepare("PRAGMA table_info(users)").all();
+  const hasRoleColumn = userColumns.some((column) => column.name === "role");
+  if (!hasRoleColumn) {
+    instance.exec(
+      "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'patient'"
+    );
+  }
+
   return instance;
 }
 
@@ -62,10 +82,14 @@ try {
   db = initSqlite();
 } catch (err) {
   console.warn(
-    `SQLite unavailable (${err.message}); falling back to in-memory appointment store.`
+    `SQLite unavailable (${err.message}); falling back to in-memory store.`
   );
   db = null;
 }
+
+// ============================================================================
+// Appointments Persistence
+// ============================================================================
 
 function createPendingAppointment({
   specialty,
@@ -77,7 +101,7 @@ function createPendingAppointment({
   stripeSessionId = null,
 }) {
   const record = {
-    id: generateAppointmentId(),
+    id: generateId("LMC"),
     specialty: String(specialty).trim(),
     doctor: String(doctor).trim(),
     appointment_datetime: String(appointment_datetime).trim(),
@@ -90,7 +114,7 @@ function createPendingAppointment({
   };
 
   if (!db) {
-    memoryStore.set(record.id, { ...record });
+    memoryAppointments.set(record.id, { ...record });
     return record;
   }
 
@@ -127,7 +151,7 @@ function createPendingAppointment({
 
 function setStripeSessionId(appointmentId, stripeSessionId) {
   if (!db) {
-    const existing = memoryStore.get(appointmentId);
+    const existing = memoryAppointments.get(appointmentId);
     if (!existing) return null;
     existing.stripeSessionId = stripeSessionId;
     return { ...existing };
@@ -142,7 +166,7 @@ function setStripeSessionId(appointmentId, stripeSessionId) {
 
 function findAppointmentById(appointmentId) {
   if (!db) {
-    const existing = memoryStore.get(appointmentId);
+    const existing = memoryAppointments.get(appointmentId);
     return existing ? { ...existing } : null;
   }
 
@@ -155,7 +179,7 @@ function findAppointmentById(appointmentId) {
 
 function findAppointmentByStripeSessionId(stripeSessionId) {
   if (!db) {
-    for (const item of memoryStore.values()) {
+    for (const item of memoryAppointments.values()) {
       if (item.stripeSessionId === stripeSessionId) {
         return { ...item };
       }
@@ -172,7 +196,7 @@ function findAppointmentByStripeSessionId(stripeSessionId) {
 
 function updateAppointmentStatusById(appointmentId, status) {
   if (!db) {
-    const existing = memoryStore.get(appointmentId);
+    const existing = memoryAppointments.get(appointmentId);
     if (!existing) return null;
     existing.status = status;
     return { ...existing };
@@ -188,7 +212,7 @@ function getAppointmentsByPatientEmail(email) {
   if (!clean) return [];
 
   if (!db) {
-    return Array.from(memoryStore.values())
+    return Array.from(memoryAppointments.values())
       .filter((item) => normalizeEmail(item.patient_email) === clean)
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((item) => ({ ...item }));
@@ -203,7 +227,7 @@ function getAppointmentsByPatientEmail(email) {
 
 function getAllAppointments() {
   if (!db) {
-    return Array.from(memoryStore.values())
+    return Array.from(memoryAppointments.values())
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((item) => ({ ...item }));
   }
@@ -211,6 +235,102 @@ function getAllAppointments() {
   return db
     .prepare("SELECT * FROM appointments ORDER BY created_at DESC")
     .all();
+}
+
+// ============================================================================
+// Users Persistence (with role column: default "patient")
+// ============================================================================
+
+function findUserByEmail(email) {
+  const clean = normalizeEmail(email);
+  if (!clean) return null;
+
+  if (!db) {
+    for (const user of memoryUsers.values()) {
+      if (normalizeEmail(user.email) === clean) {
+        return { ...user };
+      }
+    }
+    return null;
+  }
+
+  return (
+    db.prepare("SELECT * FROM users WHERE lower(email) = ?").get(clean) || null
+  );
+}
+
+function findUserById(userId) {
+  if (!userId) return null;
+
+  if (!db) {
+    const user = memoryUsers.get(userId);
+    return user ? { ...user } : null;
+  }
+
+  return db.prepare("SELECT * FROM users WHERE id = ?").get(userId) || null;
+}
+
+function createUser({ name = "", email, passwordHash, role = "patient" }) {
+  const record = {
+    id: generateId("USR"),
+    name: String(name || "").trim(),
+    email: normalizeEmail(email),
+    password_hash: String(passwordHash),
+    role: role === "admin" ? "admin" : "patient",
+    created_at: new Date().toISOString(),
+  };
+
+  if (!db) {
+    memoryUsers.set(record.id, { ...record });
+    return record;
+  }
+
+  const stmt = db.prepare(`
+    INSERT INTO users (id, name, email, password_hash, role, created_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+
+  stmt.run(
+    record.id,
+    record.name,
+    record.email,
+    record.password_hash,
+    record.role,
+    record.created_at
+  );
+
+  return record;
+}
+
+/**
+ * On startup, seed one admin user if it does not exist, reading the password
+ * from process.env.ADMIN_PASSWORD and hashing it with bcryptjs.
+ */
+function seedAdminUser({
+  email = process.env.ADMIN_EMAIL || "admin@lakeside.local",
+  password = process.env.ADMIN_PASSWORD || "",
+} = {}) {
+  const cleanEmail = normalizeEmail(email);
+  const cleanPassword = String(password || "").trim();
+
+  if (!cleanEmail || !cleanPassword) {
+    return { seeded: false, reason: "ADMIN_PASSWORD not set in .env" };
+  }
+
+  const existing = findUserByEmail(cleanEmail);
+  if (existing) {
+    return { seeded: false, reason: "Admin user already exists", user: existing };
+  }
+
+  const passwordHash = bcrypt.hashSync(cleanPassword, 10);
+  const created = createUser({
+    name: "Clinic Admin",
+    email: cleanEmail,
+    passwordHash,
+    role: "admin",
+  });
+
+  return { seeded: true, user: created };
 }
 
 function closeDatabase() {
@@ -229,5 +349,9 @@ module.exports = {
   updateAppointmentStatusById,
   getAppointmentsByPatientEmail,
   getAllAppointments,
+  findUserByEmail,
+  findUserById,
+  createUser,
+  seedAdminUser,
   closeDatabase,
 };

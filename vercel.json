@@ -2,7 +2,7 @@
   "version": 2,
   "functions": {
     "api/index.js": {
-      "includeFiles": "{index.html,login.html,my-appointments.html,styles.css,script.js,auth.js,appointments.js,storage.ts,assets/**}"
+      "includeFiles": "{index.html,login.html,my-appointments.html,admin.html,admin-login.html,styles.css,script.js,auth.js,appointments.js,admin.js,storage.ts,assets/**}"
     }
   },
   "rewrites": [

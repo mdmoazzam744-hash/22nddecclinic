@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login | Lakeside Medical Clinic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css?v=11" />
+</head>
+<body class="page-subpage">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/#home" class="brand" aria-label="Lakeside Medical Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="8" fill="currentColor" />
+            <path
+              d="M14 7.5V20.5M7.5 14H20.5"
+              stroke="#FFFFFF"
+              stroke-width="2.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="brand-name">Lakeside Medical</span>
+      </a>
+      <a href="/" class="btn btn-secondary btn-sm">Back to Website</a>
+    </div>
+  </header>
+
+  <main id="main-content" class="portal-main">
+    <div class="container auth-container">
+      <section class="auth-card" aria-labelledby="admin-login-heading">
+        <div class="auth-header">
+          <p class="section-kicker">Staff Only</p>
+          <h1 id="admin-login-heading" class="auth-title">Admin Sign In</h1>
+          <p class="auth-subtitle">
+            Sign in with your clinic administrator credentials to access the Lakeside Medical dashboard.
+          </p>
+        </div>
+
+        <form id="admin-login-form" class="booking-form" novalidate>
+          <div class="form-field">
+            <label for="admin-email">Admin Email</label>
+            <input
+              type="email"
+              id="admin-email"
+              name="email"
+              placeholder="admin@lakeside.local"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="admin-password">Password</label>
+            <input
+              type="password"
+              id="admin-password"
+              name="password"
+              placeholder="Enter admin password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="admin-login-submit">
+            Sign In to Admin
+          </button>
+          <p class="form-feedback" id="admin-login-feedback" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p class="footer-meta">Cluster X, JLT, Dubai &middot; Mon&ndash;Sat 9am&ndash;9pm, closed Sunday</p>
+        <p class="footer-credit">
+          Lakeside Medical Clinic &middot; built at London International &middot;
+          <a href="https://lisrc.ae" target="_blank" rel="noopener noreferrer">lisrc.ae</a>
+          &middot; by Moazzam Ali Mohammed
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const form = document.getElementById("admin-login-form");
+      const feedback = document.getElementById("admin-login-feedback");
+      const submitBtn = document.getElementById("admin-login-submit");
+
+      if (!form) return;
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (feedback) {
+          feedback.textContent = "";
+          feedback.className = "form-feedback";
+        }
+
+        const data = new FormData(form);
+        const email = String(data.get("email") || "").trim();
+        const password = String(data.get("password") || "").trim();
+
+        if (!email || !password) {
+          if (feedback) {
+            feedback.textContent = "Please enter both admin email and password.";
+            feedback.className = "form-feedback is-error";
+          }
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Signing in...";
+        }
+
+        try {
+          const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const payload = await res.json().catch(() => ({}));
+
+          if (!res.ok || !payload.ok) {
+            if (feedback) {
+              feedback.textContent = payload.error || "Invalid admin credentials.";
+              feedback.className = "form-feedback is-error";
+            }
+            return;
+          }
+
+          if (!payload.user || payload.user.role !== "admin") {
+            if (feedback) {
+              feedback.textContent = "Access denied: this account does not have the admin role.";
+              feedback.className = "form-feedback is-error";
+            }
+            return;
+          }
+
+          window.location.href = "/admin";
+        } catch {
+          if (feedback) {
+            feedback.textContent = "Unable to reach the server. Please try again.";
+            feedback.className = "form-feedback is-error";
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Sign In to Admin";
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
