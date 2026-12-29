@@ -21,16 +21,53 @@ const {
 const PORT = Number(process.env.PORT) || 8080;
 const ROOT_DIR = __dirname;
 
-const PUBLIC_FILES = new Set([
-  "index.html",
-  "login.html",
-  "my-appointments.html",
-  "styles.css",
-  "script.js",
-  "auth.js",
-  "appointments.js",
-  "storage.ts",
-]);
+// Explicit literal paths so Vercel's Node File Trace (@vercel/nft) bundles
+// every frontend asset cleanly into the serverless function.
+const STATIC_FILE_MAP = {
+  "index.html": {
+    filePath: path.join(ROOT_DIR, "index.html"),
+    contentType: "text/html; charset=utf-8",
+  },
+  "login.html": {
+    filePath: path.join(ROOT_DIR, "login.html"),
+    contentType: "text/html; charset=utf-8",
+  },
+  "my-appointments.html": {
+    filePath: path.join(ROOT_DIR, "my-appointments.html"),
+    contentType: "text/html; charset=utf-8",
+  },
+  "styles.css": {
+    filePath: path.join(ROOT_DIR, "styles.css"),
+    contentType: "text/css; charset=utf-8",
+  },
+  "script.js": {
+    filePath: path.join(ROOT_DIR, "script.js"),
+    contentType: "application/javascript; charset=utf-8",
+  },
+  "auth.js": {
+    filePath: path.join(ROOT_DIR, "auth.js"),
+    contentType: "application/javascript; charset=utf-8",
+  },
+  "appointments.js": {
+    filePath: path.join(ROOT_DIR, "appointments.js"),
+    contentType: "application/javascript; charset=utf-8",
+  },
+  "storage.ts": {
+    filePath: path.join(ROOT_DIR, "storage.ts"),
+    contentType: "application/javascript; charset=utf-8",
+  },
+};
+
+const ASSET_FILE_MAP = {
+  "hero-clinic.jpg": {
+    filePath: path.join(ROOT_DIR, "assets", "hero-clinic.jpg"),
+    contentType: "image/jpeg",
+  },
+  "about-clinic.jpg": {
+    filePath: path.join(ROOT_DIR, "assets", "about-clinic.jpg"),
+    contentType: "image/jpeg",
+  },
+};
 
 function getBaseUrl(req = null) {
   const configured = String(process.env.BASE_URL || "").trim();
@@ -375,7 +412,17 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
     }
   });
 
-  // Safe Frontend Static Serving (including on-the-fly TypeScript strip for storage.ts)
+  // Safe Frontend Static Serving (explicitly traced for Vercel + local)
+  app.get("/assets/:assetName", (req, res, next) => {
+    const assetEntry = ASSET_FILE_MAP[req.params.assetName];
+    if (!assetEntry) {
+      return next();
+    }
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.type(assetEntry.contentType);
+    return res.sendFile(assetEntry.filePath);
+  });
+
   app.use(
     "/assets",
     express.static(path.join(ROOT_DIR, "assets"), {
@@ -385,21 +432,22 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
 
   app.get("/", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
-    res.sendFile(path.join(ROOT_DIR, "index.html"));
+    res.type("text/html; charset=utf-8");
+    res.sendFile(STATIC_FILE_MAP["index.html"].filePath);
   });
 
   app.get("/:file", (req, res, next) => {
     const fileName = req.params.file;
-    if (!PUBLIC_FILES.has(fileName)) {
+    const entry = STATIC_FILE_MAP[fileName];
+    if (!entry) {
       return next();
     }
 
-    const filePath = path.join(ROOT_DIR, fileName);
     res.setHeader("Cache-Control", "no-store");
 
     if (fileName.endsWith(".ts")) {
       try {
-        const source = fs.readFileSync(filePath, "utf8");
+        const source = fs.readFileSync(entry.filePath, "utf8");
         const stripped = stripTypeScriptTypes
           ? stripTypeScriptTypes(source, { mode: "strip" })
           : source;
@@ -413,7 +461,8 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
       return;
     }
 
-    res.sendFile(filePath);
+    res.type(entry.contentType);
+    res.sendFile(entry.filePath);
   });
 
   return app;
