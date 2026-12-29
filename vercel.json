@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{index.html,login.html,my-appointments.html,styles.css,script.js,auth.js,appointments.js,storage.ts,assets/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/booking", "destination": "/api/index.js" },
+    { "source": "/booking-success", "destination": "/api/index.js" }
+  ]
+}

@@ -4,6 +4,9 @@
   "private": true,
   "description": "Lakeside Medical Clinic website with Express and Stripe sandbox deposit booking flow",
   "main": "server.js",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "start": "node server.js",
     "test": "node --test"

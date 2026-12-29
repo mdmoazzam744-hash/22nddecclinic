@@ -3,7 +3,11 @@ require("dotenv").config();
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
-const { stripTypeScriptTypes } = require("module");
+const nodeModule = require("module");
+const stripTypeScriptTypes =
+  typeof nodeModule.stripTypeScriptTypes === "function"
+    ? nodeModule.stripTypeScriptTypes
+    : null;
 const defaultDb = require("./data/db");
 const {
   getSandboxStripeClient,
@@ -28,10 +32,19 @@ const PUBLIC_FILES = new Set([
   "storage.ts",
 ]);
 
-function getBaseUrl() {
+function getBaseUrl(req = null) {
   const configured = String(process.env.BASE_URL || "").trim();
-  const base = configured || `http://localhost:${PORT}`;
-  return base.replace(/\/+$/, "");
+  if (configured) {
+    return configured.replace(/\/+$/, "");
+  }
+  if (req && req.get && req.get("host")) {
+    const proto = req.get("x-forwarded-proto") || req.protocol || "https";
+    return `${proto}://${req.get("host")}`.replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`.replace(/\/+$/, "");
+  }
+  return `http://localhost:${PORT}`;
 }
 
 function escapeHtml(value) {
@@ -109,7 +122,7 @@ function renderBookingResultPage({ paid, heading, message, appointment }) {
 
   const syncScript = appointment
     ? `<script type="module">
-         import { upsertAppointment } from "/storage.ts";
+         import { upsertAppointment } from "/api/storage.js";
          upsertAppointment(${JSON.stringify({
            id: appointment.id,
            specialty: appointment.specialty,
@@ -204,7 +217,7 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
     try {
       const result = await createDepositCheckout({
         booking: req.body,
-        baseUrl: getBaseUrl(),
+        baseUrl: getBaseUrl(req),
         stripeClient,
         db,
       });
@@ -299,6 +312,24 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
     res.sendFile(path.join(ROOT_DIR, "index.html"));
   });
 
+  // Serve storage.ts as stripped ES module JS at /api/storage.js (safe on Vercel static CDN)
+  app.get("/api/storage.js", (_req, res) => {
+    const filePath = path.join(ROOT_DIR, "storage.ts");
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const source = fs.readFileSync(filePath, "utf8");
+      const stripped = stripTypeScriptTypes
+        ? stripTypeScriptTypes(source, { mode: "strip" })
+        : source;
+      res.type("application/javascript; charset=utf-8").send(stripped);
+    } catch (err) {
+      res
+        .status(500)
+        .type("text/plain")
+        .send(`TypeScript strip error: ${err.message}`);
+    }
+  });
+
   // Read & cancel appointments stored in SQLite (used to keep My Appointments in sync)
   app.get("/api/appointments", (req, res) => {
     const email = String(req.query.email || "").trim();
@@ -319,7 +350,7 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
     try {
       const result = await createCheckoutForExistingAppointment({
         appointmentId: req.params.id,
-        baseUrl: getBaseUrl(),
+        baseUrl: getBaseUrl(req),
         stripeClient,
         db,
       });
@@ -369,7 +400,9 @@ function createApp({ stripeClient = null, db = defaultDb } = {}) {
     if (fileName.endsWith(".ts")) {
       try {
         const source = fs.readFileSync(filePath, "utf8");
-        const stripped = stripTypeScriptTypes(source, { mode: "strip" });
+        const stripped = stripTypeScriptTypes
+          ? stripTypeScriptTypes(source, { mode: "strip" })
+          : source;
         res.type("application/javascript; charset=utf-8").send(stripped);
       } catch (err) {
         res
@@ -394,4 +427,11 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, createApp, getSandboxStripeClient, getBaseUrl };
+// Export the Express app directly as default for Vercel Serverless Functions,
+// while also exposing named properties for tests and internal imports.
+app.app = app;
+app.createApp = createApp;
+app.getSandboxStripeClient = getSandboxStripeClient;
+app.getBaseUrl = getBaseUrl;
+
+module.exports = app;

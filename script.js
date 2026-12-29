@@ -1,4 +1,4 @@
-import { getCurrentSession, upsertAppointment } from "./storage.ts";
+import { getCurrentSession, upsertAppointment } from "/api/storage.js";
 
 const siteHeader = document.getElementById("site-header");
 const navAuthLink = document.getElementById("nav-auth-link");

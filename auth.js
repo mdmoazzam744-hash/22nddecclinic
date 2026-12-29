@@ -4,7 +4,7 @@ import {
   getCurrentSession,
   loginUser,
   signUpUser,
-} from "./storage.ts";
+} from "/api/storage.js";
 
 // Seed demo user & sample appointment on this device
 ensureDemoAccount();

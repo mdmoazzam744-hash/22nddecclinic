@@ -4,7 +4,7 @@ import {
   logoutUser,
   updateAppointmentStatus,
   upsertAppointment,
-} from "./storage.ts";
+} from "/api/storage.js";
 
 const session = getCurrentSession();
 if (!session) {

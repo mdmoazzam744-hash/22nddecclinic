@@ -1,42 +1,12 @@
 const fs = require("fs");
+const os = require("os");
 const path = require("path");
-const { DatabaseSync } = require("node:sqlite");
 
-const DB_PATH = path.resolve(
-  process.env.DB_PATH || path.join(__dirname, "lakeside.db")
-);
+const DEFAULT_DB_PATH = process.env.VERCEL
+  ? path.join(os.tmpdir(), "lakeside.db")
+  : path.join(__dirname, "lakeside.db");
 
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-const db = new DatabaseSync(DB_PATH);
-
-// Ensure appointments table exists without overwriting existing bookings
-db.exec(`
-  CREATE TABLE IF NOT EXISTS appointments (
-    id TEXT PRIMARY KEY,
-    specialty TEXT NOT NULL,
-    doctor TEXT NOT NULL,
-    appointment_datetime TEXT NOT NULL,
-    patient_name TEXT NOT NULL,
-    patient_phone TEXT NOT NULL,
-    patient_email TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'Pending',
-    created_at TEXT NOT NULL
-  )
-`);
-
-// Add stripeSessionId column only if it is missing so existing bookings are kept
-const existingColumns = db.prepare("PRAGMA table_info(appointments)").all();
-const hasStripeSessionId = existingColumns.some(
-  (column) => column.name === "stripeSessionId"
-);
-
-if (!hasStripeSessionId) {
-  db.exec("ALTER TABLE appointments ADD COLUMN stripeSessionId TEXT");
-}
-
-db.exec(
-  "CREATE INDEX IF NOT EXISTS idx_appointments_stripe_session ON appointments(stripeSessionId)"
-);
+const DB_PATH = path.resolve(process.env.DB_PATH || DEFAULT_DB_PATH);
 
 function generateAppointmentId() {
   const randomPart = Math.floor(1000 + Math.random() * 9000);
@@ -46,6 +16,55 @@ function generateAppointmentId() {
 
 function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
+}
+
+let db = null;
+const memoryStore = new Map();
+
+function initSqlite() {
+  const { DatabaseSync } = require("node:sqlite");
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  const instance = new DatabaseSync(DB_PATH);
+
+  // Ensure appointments table exists without overwriting existing bookings
+  instance.exec(`
+    CREATE TABLE IF NOT EXISTS appointments (
+      id TEXT PRIMARY KEY,
+      specialty TEXT NOT NULL,
+      doctor TEXT NOT NULL,
+      appointment_datetime TEXT NOT NULL,
+      patient_name TEXT NOT NULL,
+      patient_phone TEXT NOT NULL,
+      patient_email TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Pending',
+      created_at TEXT NOT NULL
+    )
+  `);
+
+  // Add stripeSessionId column only if it is missing so existing bookings are kept
+  const existingColumns = instance.prepare("PRAGMA table_info(appointments)").all();
+  const hasStripeSessionId = existingColumns.some(
+    (column) => column.name === "stripeSessionId"
+  );
+
+  if (!hasStripeSessionId) {
+    instance.exec("ALTER TABLE appointments ADD COLUMN stripeSessionId TEXT");
+  }
+
+  instance.exec(
+    "CREATE INDEX IF NOT EXISTS idx_appointments_stripe_session ON appointments(stripeSessionId)"
+  );
+
+  return instance;
+}
+
+try {
+  db = initSqlite();
+} catch (err) {
+  console.warn(
+    `SQLite unavailable (${err.message}); falling back to in-memory appointment store.`
+  );
+  db = null;
 }
 
 function createPendingAppointment({
@@ -69,6 +88,11 @@ function createPendingAppointment({
     stripeSessionId,
     created_at: new Date().toISOString(),
   };
+
+  if (!db) {
+    memoryStore.set(record.id, { ...record });
+    return record;
+  }
 
   const stmt = db.prepare(`
     INSERT INTO appointments (
@@ -102,6 +126,13 @@ function createPendingAppointment({
 }
 
 function setStripeSessionId(appointmentId, stripeSessionId) {
+  if (!db) {
+    const existing = memoryStore.get(appointmentId);
+    if (!existing) return null;
+    existing.stripeSessionId = stripeSessionId;
+    return { ...existing };
+  }
+
   const stmt = db.prepare(
     "UPDATE appointments SET stripeSessionId = ? WHERE id = ?"
   );
@@ -110,6 +141,11 @@ function setStripeSessionId(appointmentId, stripeSessionId) {
 }
 
 function findAppointmentById(appointmentId) {
+  if (!db) {
+    const existing = memoryStore.get(appointmentId);
+    return existing ? { ...existing } : null;
+  }
+
   return (
     db
       .prepare("SELECT * FROM appointments WHERE id = ?")
@@ -118,6 +154,15 @@ function findAppointmentById(appointmentId) {
 }
 
 function findAppointmentByStripeSessionId(stripeSessionId) {
+  if (!db) {
+    for (const item of memoryStore.values()) {
+      if (item.stripeSessionId === stripeSessionId) {
+        return { ...item };
+      }
+    }
+    return null;
+  }
+
   return (
     db
       .prepare("SELECT * FROM appointments WHERE stripeSessionId = ?")
@@ -126,6 +171,13 @@ function findAppointmentByStripeSessionId(stripeSessionId) {
 }
 
 function updateAppointmentStatusById(appointmentId, status) {
+  if (!db) {
+    const existing = memoryStore.get(appointmentId);
+    if (!existing) return null;
+    existing.status = status;
+    return { ...existing };
+  }
+
   const stmt = db.prepare("UPDATE appointments SET status = ? WHERE id = ?");
   stmt.run(status, appointmentId);
   return findAppointmentById(appointmentId);
@@ -134,6 +186,14 @@ function updateAppointmentStatusById(appointmentId, status) {
 function getAppointmentsByPatientEmail(email) {
   const clean = normalizeEmail(email);
   if (!clean) return [];
+
+  if (!db) {
+    return Array.from(memoryStore.values())
+      .filter((item) => normalizeEmail(item.patient_email) === clean)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((item) => ({ ...item }));
+  }
+
   return db
     .prepare(
       "SELECT * FROM appointments WHERE lower(patient_email) = ? ORDER BY created_at DESC"
@@ -142,13 +202,21 @@ function getAppointmentsByPatientEmail(email) {
 }
 
 function getAllAppointments() {
+  if (!db) {
+    return Array.from(memoryStore.values())
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((item) => ({ ...item }));
+  }
+
   return db
     .prepare("SELECT * FROM appointments ORDER BY created_at DESC")
     .all();
 }
 
 function closeDatabase() {
-  db.close();
+  if (db) {
+    db.close();
+  }
 }
 
 module.exports = {
